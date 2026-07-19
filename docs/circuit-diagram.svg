@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">BalconyBuddy Arduino UNO Q circuit diagram</title>
+  <desc id="description">Wiring diagram connecting a soil moisture sensor to A0, an LDR light sensor to A1, and a DHT11 sensor to D2. Every sensor uses the Arduino UNO Q 3.3 volt supply and a common ground.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#123524" flood-opacity="0.12"/>
+    </filter>
+    <marker id="signal-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    </marker>
+    <style>
+      .title { font: 700 34px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #10241a; }
+      .subtitle { font: 400 17px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #52645a; }
+      .component-title { font: 700 20px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #10241a; }
+      .component-subtitle { font: 400 14px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #607268; }
+      .pin { font: 700 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .board-title { font: 700 24px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #123522; }
+      .board-subtitle { font: 400 14px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #4b6756; }
+      .note { font: 600 15px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #31463a; }
+      .wire { fill: none; stroke-width: 4; stroke-linecap: round; }
+      .power { stroke: #e11d48; }
+      .ground { stroke: #64748b; stroke-dasharray: 9 7; }
+      .signal { stroke: #2563eb; marker-end: url(#signal-arrow); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" rx="28" fill="#f6faf6"/>
+  <text class="title" x="60" y="62">BalconyBuddy circuit diagram</text>
+  <text class="subtitle" x="60" y="92">Arduino UNO Q · three live plant sensors · shared 3.3V power and ground</text>
+
+  <g filter="url(#shadow)">
+    <rect x="60" y="140" width="300" height="150" rx="18" fill="#ffffff" stroke="#cbd8cf" stroke-width="2"/>
+    <rect x="60" y="315" width="300" height="150" rx="18" fill="#ffffff" stroke="#cbd8cf" stroke-width="2"/>
+    <rect x="60" y="490" width="300" height="150" rx="18" fill="#ffffff" stroke="#cbd8cf" stroke-width="2"/>
+    <rect x="870" y="125" width="270" height="530" rx="24" fill="#e1f4e7" stroke="#218353" stroke-width="3"/>
+  </g>
+
+  <g>
+    <circle cx="105" cy="195" r="22" fill="#dff2e4"/>
+    <path d="M105 179 C92 187 93 205 105 211 C117 205 118 187 105 179 Z M105 186 V207" fill="none" stroke="#218353" stroke-width="3" stroke-linecap="round"/>
+    <text class="component-title" x="140" y="196">Soil moisture</text>
+    <text class="component-subtitle" x="140" y="220">Analog probe module</text>
+    <text class="pin" x="92" y="256" fill="#e11d48">VCC</text>
+    <text class="pin" x="174" y="256" fill="#64748b">GND</text>
+    <text class="pin" x="260" y="256" fill="#2563eb">AO</text>
+  </g>
+
+  <g>
+    <circle cx="105" cy="370" r="22" fill="#fff1c7"/>
+    <circle cx="105" cy="370" r="9" fill="none" stroke="#b7791f" stroke-width="3"/>
+    <path d="M105 349 V342 M105 398 V391 M84 370 H77 M133 370 H126 M90 355 L85 350 M125 390 L120 385 M120 355 L125 350 M90 385 L85 390" stroke="#b7791f" stroke-width="3" stroke-linecap="round"/>
+    <text class="component-title" x="140" y="371">LDR light sensor</text>
+    <text class="component-subtitle" x="140" y="395">Analog light module</text>
+    <text class="pin" x="92" y="431" fill="#e11d48">VCC</text>
+    <text class="pin" x="174" y="431" fill="#64748b">GND</text>
+    <text class="pin" x="260" y="431" fill="#2563eb">AO</text>
+  </g>
+
+  <g>
+    <circle cx="105" cy="545" r="22" fill="#dcecff"/>
+    <path d="M98 529 V548 A10 10 0 1 0 112 548 V529 A7 7 0 0 0 98 529 Z" fill="none" stroke="#2563eb" stroke-width="3"/>
+    <text class="component-title" x="140" y="546">DHT11</text>
+    <text class="component-subtitle" x="140" y="570">Temperature + humidity</text>
+    <text class="pin" x="92" y="606" fill="#e11d48">VCC</text>
+    <text class="pin" x="174" y="606" fill="#64748b">GND</text>
+    <text class="pin" x="245" y="606" fill="#2563eb">DATA</text>
+  </g>
+
+  <g>
+    <text class="board-title" x="925" y="174">ARDUINO</text>
+    <text class="board-title" x="935" y="204">UNO Q</text>
+    <text class="board-subtitle" x="916" y="232">Sensor input pins</text>
+    <rect x="916" y="259" width="176" height="342" rx="16" fill="#f8fcf9" stroke="#b6d6c1"/>
+
+    <circle cx="916" cy="267" r="6" fill="#e11d48"/><text class="pin" x="936" y="272" fill="#9f1239">3.3V · shared</text>
+    <circle cx="916" cy="299" r="6" fill="#64748b"/><text class="pin" x="936" y="304" fill="#475569">GND · common</text>
+    <circle cx="916" cy="331" r="6" fill="#2563eb"/><text class="pin" x="936" y="336" fill="#1d4ed8">A0 · soil AO</text>
+
+    <circle cx="916" cy="387" r="6" fill="#e11d48"/><text class="pin" x="936" y="392" fill="#9f1239">3.3V · shared</text>
+    <circle cx="916" cy="419" r="6" fill="#64748b"/><text class="pin" x="936" y="424" fill="#475569">GND · common</text>
+    <circle cx="916" cy="451" r="6" fill="#2563eb"/><text class="pin" x="936" y="456" fill="#1d4ed8">A1 · LDR AO</text>
+
+    <circle cx="916" cy="507" r="6" fill="#e11d48"/><text class="pin" x="936" y="512" fill="#9f1239">3.3V · shared</text>
+    <circle cx="916" cy="539" r="6" fill="#64748b"/><text class="pin" x="936" y="544" fill="#475569">GND · common</text>
+    <circle cx="916" cy="571" r="6" fill="#2563eb"/><text class="pin" x="936" y="576" fill="#1d4ed8">D2 · DHT DATA</text>
+  </g>
+
+  <g aria-label="Soil moisture sensor wires">
+    <path class="wire power" d="M120 270 C350 270 550 267 916 267"/>
+    <path class="wire ground" d="M205 270 C405 292 595 299 916 299"/>
+    <path class="wire signal" d="M285 270 C490 328 650 331 910 331"/>
+    <rect x="608" y="310" width="82" height="28" rx="14" fill="#e8f0ff"/><text class="pin" x="630" y="329" fill="#1d4ed8">A0</text>
+  </g>
+
+  <g aria-label="LDR sensor wires">
+    <path class="wire power" d="M120 445 C355 445 560 387 916 387"/>
+    <path class="wire ground" d="M205 445 C420 445 600 419 916 419"/>
+    <path class="wire signal" d="M285 445 C500 451 670 451 910 451"/>
+    <rect x="608" y="430" width="82" height="28" rx="14" fill="#e8f0ff"/><text class="pin" x="630" y="449" fill="#1d4ed8">A1</text>
+  </g>
+
+  <g aria-label="DHT11 sensor wires">
+    <path class="wire power" d="M120 620 C350 620 550 507 916 507"/>
+    <path class="wire ground" d="M205 620 C410 620 595 539 916 539"/>
+    <path class="wire signal" d="M285 620 C500 580 680 571 910 571"/>
+    <rect x="608" y="556" width="82" height="28" rx="14" fill="#e8f0ff"/><text class="pin" x="627" y="575" fill="#1d4ed8">D2</text>
+  </g>
+
+  <g transform="translate(60 692)">
+    <circle cx="8" cy="-5" r="7" fill="#e11d48"/><text class="note" x="23" y="0">3.3V power</text>
+    <line x1="156" y1="-5" x2="184" y2="-5" class="wire ground"/><text class="note" x="196" y="0">common ground</text>
+    <line x1="360" y1="-5" x2="392" y2="-5" class="wire signal"/><text class="note" x="410" y="0">sensor signal</text>
+    <text class="note" x="660" y="0">Use AO, not DO · unplug USB power while wiring</text>
+  </g>
+</svg>

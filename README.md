@@ -10,6 +10,7 @@ The Arduino sketch publishes live readings over serial and shows soil-moisture p
 arduino/BalconyBuddy/BalconyBuddy.ino  Arduino firmware
 dashboard/dashboard_server.py         Local sensor and camera server
 dashboard/index.html                  Live dashboard UI
+docs/circuit-diagram.svg              UNO Q sensor wiring diagram
 ```
 
 ## Hardware
@@ -29,6 +30,12 @@ dashboard/index.html                  Live dashboard UI
 | DHT11 | DATA / S | D2 |
 | All sensors | VCC | 3.3V |
 | All sensors | GND | GND |
+
+### Circuit diagram
+
+![BalconyBuddy Arduino UNO Q circuit diagram](docs/circuit-diagram.svg)
+
+Use one common ground for all three modules. Connect each module to `3.3V`, and use the analog `AO` output—not `DO`—for the soil-moisture and LDR modules.
 
 ## Arduino setup
 
@@ -66,4 +73,3 @@ The server and camera feed bind to `127.0.0.1`, so they remain local to the mach
 ## Repository visibility
 
 This repository is public. Review hardware-specific serial ports and camera settings before running the dashboard on another machine.
-
