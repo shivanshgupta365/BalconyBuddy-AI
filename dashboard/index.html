@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balcony Buddy · Live Plant Monitor</title>
+  <style>
+    :root {
+      --bg: #f3f5ee;
+      --ink: #16221b;
+      --muted: #718079;
+      --line: #d8e0d6;
+      --card: #fbfcf8;
+      --green: #1d8b59;
+      --green-soft: #dcefe4;
+      --amber: #c68a24;
+      --blue: #437ba7;
+      --shadow: 0 14px 40px rgba(35, 59, 44, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(circle at 90% 0%, #e0f1e6 0, transparent 34%), var(--bg);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 44px; }
+    .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 8px 0 6px; font-size: clamp(30px, 5vw, 54px); line-height: .98; letter-spacing: -.055em; }
+    .sub { color: var(--muted); margin: 0; max-width: 570px; line-height: 1.5; }
+    .status { display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; white-space: nowrap; font-size: 13px; box-shadow: var(--shadow); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #aab5ac; }
+    .dot.on { background: var(--green); box-shadow: 0 0 0 5px var(--green-soft); }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+    .card { background: rgba(251, 252, 248, .9); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+    .label { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .value { margin: 10px 0 5px; font-size: clamp(30px, 4vw, 48px); font-weight: 800; letter-spacing: -.06em; }
+    .value small { font-size: 20px; letter-spacing: -.02em; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .soil .value { color: var(--green); }
+    .air .value { color: var(--blue); }
+    .light .value { color: var(--amber); }
+    .main { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(320px, .72fr); gap: 18px; margin-top: 18px; }
+    .camera { padding: 0; overflow: hidden; }
+    .camera-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 18px 14px; }
+    .live-tag { color: #a33f3f; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .live-tag::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d34b4b; margin: 0 6px 1px 0; }
+    .feed { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #dfe6de; }
+    .camera-foot { display: flex; justify-content: space-between; gap: 12px; padding: 13px 18px 17px; color: var(--muted); font-size: 12px; }
+    .side { display: grid; gap: 13px; }
+    .recommendation { background: var(--ink); color: #f2f7ed; border: none; }
+    .recommendation .label { color: #9cc9a8; }
+    .recommendation h2 { margin: 12px 0 8px; font-size: 26px; letter-spacing: -.045em; }
+    .recommendation p { color: #becdc2; line-height: 1.5; margin: 0; font-size: 14px; }
+    .data-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .data-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .data-row:first-child { padding-top: 2px; }
+    .data-key { color: var(--muted); font-size: 13px; }
+    .data-val { font-size: 14px; font-weight: 800; }
+    .footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 18px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 800px) {
+      .top { flex-direction: column; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .main { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 430px) { .grid { grid-template-columns: 1fr 1fr; gap: 9px; } .card { padding: 13px; } .value { font-size: 32px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div>
+        <div class="eyebrow">Balcony Buddy · live plant monitor</div>
+        <h1>See what your plant needs.</h1>
+        <p class="sub">Real-time readings from the UNO Q, plus a live view from the webcam. Point the camera at a leaf or the soil for your next inspection.</p>
+      </div>
+      <div class="status"><span class="dot" id="statusDot"></span><span id="connection">Connecting to UNO Q…</span></div>
+    </header>
+
+    <section class="grid" aria-label="Live sensor cards">
+      <article class="card soil"><div class="label">Soil moisture</div><div class="value" id="moisture">--<small>%</small></div><div class="meta" id="soilMeta">Waiting for probe</div></article>
+      <article class="card light"><div class="label">Balcony light</div><div class="value" id="light">--</div><div class="meta">LDR raw reading</div></article>
+      <article class="card air"><div class="label">Air temperature</div><div class="value" id="temperature">--<small>°C</small></div><div class="meta">DHT11</div></article>
+      <article class="card air"><div class="label">Air humidity</div><div class="value" id="humidity">--<small>%</small></div><div class="meta" id="dhtMeta">DHT11 waiting</div></article>
+    </section>
+
+    <section class="main">
+      <article class="card camera">
+        <div class="camera-head"><div><div class="label">Plant camera</div><strong>Leaf / soil inspection view</strong></div><div class="live-tag">Live</div></div>
+        <img class="feed" src="/camera.mjpg" alt="Live Logitech C270 plant camera feed">
+        <div class="camera-foot"><span>Logitech C270 · 640 × 480</span><span>Local-only feed</span></div>
+      </article>
+
+      <aside class="side">
+        <article class="card recommendation"><div class="label">Quick guidance</div><h2 id="guidance">Reading your plant…</h2><p id="guidanceText">The dashboard will turn the sensor values into a simple next action.</p></article>
+        <article class="card">
+          <div class="label" style="margin-bottom: 12px">Hardware status</div>
+          <div class="data-row"><span class="data-key">UNO Q serial</span><span class="data-val" id="serial">--</span></div>
+          <div class="data-row"><span class="data-key">Soil raw</span><span class="data-val" id="soilRaw">--</span></div>
+          <div class="data-row"><span class="data-key">DHT status</span><span class="data-val" id="dhtStatus">--</span></div>
+          <div class="data-row"><span class="data-key">Last sensor update</span><span class="data-val" id="updated">--</span></div>
+        </article>
+      </aside>
+    </section>
+    <div class="footer"><span>Dashboard runs on this laptop at 127.0.0.1.</span><span>Sensor refresh: 2 seconds</span></div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const show = (value, suffix = '') => value === null || value === undefined ? `--${suffix}` : `${value}${suffix}`;
+    function guidance(moisture, temperature, humidity) {
+      if (moisture === null) return ['Waiting for soil probe', 'Keep the soil sensor connected to A0.'];
+      if (moisture < 30) return ['Water soon', 'The soil reading is low. Give the plant a measured drink and watch for the number to rise.'];
+      if (temperature !== null && temperature > 32) return ['Check for heat stress', 'The air is warm. Consider moving the plant away from harsh direct sun.'];
+      if (moisture > 85) return ['Leave it alone', 'The soil is reading wet. Avoid adding more water right now.'];
+      if (humidity !== null && humidity > 80) return ['Watch airflow', 'Air humidity is high. Give leaves space and avoid keeping the soil constantly wet.'];
+      return ['Healthy range', 'The plant has usable moisture. Keep watching the trend rather than watering automatically.'];
+    }
+    async function refresh() {
+      try {
+        const response = await fetch('/api/state', { cache: 'no-store' });
+        const s = await response.json();
+        $('statusDot').classList.toggle('on', s.connected);
+        $('connection').textContent = s.connected ? 'UNO Q live' : 'UNO Q disconnected';
+        $('moisture').innerHTML = show(s.moisture_pct, '<small>%</small>');
+        $('light').textContent = show(s.ldr_raw);
+        $('temperature').innerHTML = show(s.temperature_c === null ? null : Number(s.temperature_c).toFixed(1), '<small>°C</small>');
+        $('humidity').innerHTML = show(s.humidity_pct === null ? null : Number(s.humidity_pct).toFixed(0), '<small>%</small>');
+        $('soilMeta').textContent = s.soil_state === 'DRY_LED_ON' ? 'Dry · built-in LED on' : s.soil_state === 'MOIST_LED_OFF' ? 'Moist · built-in LED off' : s.soil_state;
+        $('dhtMeta').textContent = s.dht_status === 'OK' ? 'DHT11 responding' : `DHT11 ${s.dht_status.toLowerCase()}`;
+        $('serial').textContent = s.connected ? 'Connected' : 'Waiting';
+        $('soilRaw').textContent = show(s.soil_raw);
+        $('dhtStatus').textContent = s.dht_status;
+        $('updated').textContent = s.last_update ? new Date(s.last_update * 1000).toLocaleTimeString() : '--';
+        const [title, text] = guidance(s.moisture_pct, s.temperature_c, s.humidity_pct);
+        $('guidance').textContent = title;
+        $('guidanceText').textContent = text;
+      } catch (_) {
+        $('statusDot').classList.remove('on');
+        $('connection').textContent = 'Dashboard reconnecting…';
+      }
+    }
+    refresh();
+    setInterval(refresh, 1000);
+  </script>
+</body>
+</html>
