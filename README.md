@@ -17,6 +17,32 @@ The complete dashboard works before hardware is attached: simulation supplies mo
 - Responsive dashboard with actions, sensors, trends, plants/spots, warnings, camera, simulation controls, and decision logs
 - Existing UNO Q LED-matrix firmware and local Logitech C270 / UNO Q camera streaming
 
+## Product shots
+
+### 1. Evidence-backed priority and action
+
+![Balcony Buddy dashboard showing an evidence-backed watering priority and today's action](assets/product-shots/01-dashboard-priority.png)
+
+### 2. Live conditions and 24-hour garden rhythm
+
+![Balcony Buddy live sensor conditions and 24-hour garden rhythm](assets/product-shots/02-live-conditions.png)
+
+### 3. Plant camera, watch list, and health score
+
+![Balcony Buddy plant camera beside its watch list and plant health score](assets/product-shots/03-plant-camera-and-health.png)
+
+### 4. Plant profile, data source, and decision log
+
+![Balcony Buddy plant profile, data-source controls, and evidence decision log](assets/product-shots/04-plant-profile-and-decision-log.png)
+
+### 5. Instrumented garden prototype
+
+![Balcony Buddy instrumented garden prototype with sensors and camera](assets/product-shots/05-hardware-prototype.jpg)
+
+### 6. Arduino UNO Q controller
+
+![Arduino UNO Q controller wired for the Balcony Buddy prototype](assets/product-shots/06-arduino-uno-q.jpg)
+
 ## Architecture
 
 ```text
