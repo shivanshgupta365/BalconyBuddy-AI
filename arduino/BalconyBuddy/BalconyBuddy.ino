@@ -4,13 +4,12 @@
 
 // Balcony Buddy sensor wiring for Arduino UNO Q
 // Soil moisture module AO -> A0
-// LDR module AO           -> A1
+// MQ2 module AO           -> A1 (must not exceed the UNO Q 3.3V ADC limit)
 // DHT11 DATA/S            -> D2
-// All sensor VCC          -> 3.3V
 // All sensor GND          -> GND
 
 constexpr int SOIL_PIN = A0;
-constexpr int LDR_PIN = A1;
+constexpr int MQ2_PIN = A1;
 constexpr int DHT_PIN = 2;
 constexpr int STATUS_LED = LED_BUILTIN;
 constexpr int DRY_THRESHOLD = 800;
@@ -80,14 +79,14 @@ void setup() {
   matrix.clear();
 
   Serial.println("BALCONY_BUDDY_SENSOR_TEST");
-  Serial.println("Pins: SOIL=A0,LDR=A1,DHT11=D2");
+  Serial.println("Pins: SOIL=A0,MQ2=A1,DHT11=D2");
   Serial.println("UNO Q LED matrix shows soil moisture percent (0=dry, 100=wet).");
-  Serial.println("Touch soil probe, cover LDR, or breathe near DHT11 to test changes.");
+  Serial.println("MQ2 is reported as a relative raw signal; allow the sensor to warm up.");
 }
 
 void loop() {
   const int soilRaw = analogRead(SOIL_PIN);
-  const int ldrRaw = analogRead(LDR_PIN);
+  const int mq2Raw = analogRead(MQ2_PIN);
   const int moisturePct = moisturePercentFromRaw(soilRaw);
   const float humidity = dht.readHumidity();
   const float temperatureC = dht.readTemperature();
@@ -104,8 +103,8 @@ void loop() {
   Serial.print(moisturePct);
   Serial.print(" | soil_state=");
   Serial.print(soilDry ? "DRY_LED_ON" : "MOIST_LED_OFF");
-  Serial.print(" | ldr_raw=");
-  Serial.print(ldrRaw);
+  Serial.print(" | mq2_raw=");
+  Serial.print(mq2Raw);
   Serial.print(" | temperature_c=");
   if (isnan(temperatureC)) Serial.print("ERROR");
   else Serial.print(temperatureC, 1);

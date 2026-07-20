@@ -1,75 +1,121 @@
-# BalconyBuddy
+# Balcony Buddy
 
-BalconyBuddy is a local plant-monitoring project built with an Arduino UNO Q, a soil-moisture probe, an LDR light sensor, a DHT11 temperature and humidity sensor, and a Logitech C270 webcam.
+Balcony Buddy is a local sensor-fusion and garden-question system for Arduino UNO Q. It stores timestamped readings in SQLite, derives trends and contradictions locally, and produces evidence-backed actions without sending raw sensor history to an AI model.
 
-The Arduino sketch publishes live readings over serial and shows soil-moisture percentage on the UNO Q LED matrix. The dashboard reads that serial stream, serves a responsive local web interface, and adds a live MJPEG camera view for inspecting the plant.
+The complete dashboard works before hardware is attached: simulation supplies moisture, DHT11, light, MQ2, movement, solar, and weather context. When UNO Q serial readings arrive, the server automatically switches away from simulation.
 
-## Project structure
+## What is included
+
+- Live sensor ingestion for soil, DHT11, and MQ2, with API support for light, IR, movement, and solar channels
+- Local SQLite history and rolling 6-hour statistics
+- Moisture, temperature, humidity, accumulated-light, and gas-baseline trends
+- Watering-response detection, contradiction checks, and possible sensor-fault flags
+- Compact garden-state JSON instead of raw-history model input
+- Evidence-backed priorities with confidence and a verification step
+- Natural-language garden questions with a complete no-network fallback
+- Optional Ollama or OpenAI-compatible explanation layer that cannot replace deterministic evidence
+- Responsive dashboard with actions, sensors, trends, plants/spots, warnings, camera, simulation controls, and decision logs
+- Existing UNO Q LED-matrix firmware and local Logitech C270 / UNO Q camera streaming
+
+## Architecture
 
 ```text
-arduino/BalconyBuddy/BalconyBuddy.ino  Arduino firmware
-dashboard/dashboard_server.py         Local sensor and camera server
-dashboard/index.html                  Live dashboard UI
-docs/circuit-diagram.svg              UNO Q sensor wiring diagram
+Arduino / HTTP / simulator
+          │
+          ▼
+shared contract → SQLite readings + context
+          │
+          ▼
+local features → contradictions → fault checks → deterministic priorities
+          │                                      │
+          └──────── compact garden state ─────────┤
+                                                 ▼
+                                  question answer / optional AI prose
+                                                 │
+                                                 ▼
+                                  evidence log + local dashboard
 ```
 
-## Hardware
+Project files:
 
-- Arduino UNO Q
-- Analog soil-moisture sensor
-- Analog LDR light sensor
-- DHT11 temperature and humidity sensor
-- Logitech C270 webcam (optional for the live camera view)
+```text
+arduino/BalconyBuddy/BalconyBuddy.ino  UNO Q firmware
+dashboard/balcony_buddy/contracts.py   Input contracts and validation
+dashboard/balcony_buddy/storage.py     SQLite persistence
+dashboard/balcony_buddy/analysis.py    Rolling features and sensor fusion
+dashboard/balcony_buddy/rules.py       Evidence-first priorities and fallback answers
+dashboard/balcony_buddy/ai.py          Optional grounded AI prose adapter
+dashboard/balcony_buddy/simulator.py   Full simulated-data mode
+dashboard/dashboard_server.py          Serial bridge, local API, camera, and web server
+dashboard/index.html                   Garden intelligence dashboard
+docs/API.md                            HTTP contracts
+tests/                                 Deterministic unit and pipeline tests
+```
 
-### Wiring
+## Run locally
 
-| Sensor | Sensor pin | Arduino pin |
-| --- | --- | --- |
-| Soil moisture | AO | A0 |
-| LDR module | AO | A1 |
-| DHT11 | DATA / S | D2 |
-| All sensors | VCC | 3.3V |
-| All sensors | GND | GND |
-
-### Circuit diagram
-
-![BalconyBuddy Arduino UNO Q circuit diagram](docs/circuit-diagram.svg)
-
-Use one common ground for all three modules. Connect each module to `3.3V`, and use the analog `AO` output—not `DO`—for the soil-moisture and LDR modules.
-
-## Arduino setup
-
-1. Install [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/) or use the Arduino IDE.
-2. Install the DHT sensor library and the board package that supplies `Arduino_LED_Matrix.h`.
-3. Open `arduino/BalconyBuddy/BalconyBuddy.ino`.
-4. Select the connected UNO Q and upload the sketch.
-5. Calibrate `WET_RAW`, `DRY_RAW`, and `DRY_THRESHOLD` for your probe and soil.
-
-The sketch uses a serial baud rate of `115200` and emits one sensor record every two seconds.
-
-## Dashboard setup
-
-The dashboard uses only Python's standard library. Camera streaming requires [FFmpeg](https://ffmpeg.org/), and sensor monitoring requires `arduino-cli`.
-
-1. In `dashboard/dashboard_server.py`, set `SERIAL_PORT` to the connected Arduino port.
-2. Set `CAMERA_INDEX` for the desired AVFoundation camera. The current default is `1`, which was used for a Logitech C270 on macOS.
-3. Start the dashboard:
+Python 3.10 or newer is the only dashboard requirement. FFmpeg is optional for the camera, and `arduino-cli` is optional until the UNO Q is connected.
 
 ```bash
 python3 dashboard/dashboard_server.py
 ```
 
-4. Open [http://127.0.0.1:8765](http://127.0.0.1:8765).
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765). On a new database, `auto` simulation seeds 30 hours of history and continues generating readings. Use the dashboard control to switch among normal, drying, heatwave, and stuck-sensor scenarios.
 
-The server and camera feed bind to `127.0.0.1`, so they remain local to the machine by default.
+Run all tests with:
 
-## Notes
+```bash
+python3 -m unittest discover -s tests -v
+```
 
-- A low soil raw value is treated as wetter soil; a high value is treated as drier soil.
-- The built-in Arduino LED turns on when the configured dry threshold is exceeded.
-- The UNO Q LED matrix displays soil-moisture percentage from 0 to 100.
-- DHT11 read errors are reported in the serial record and dashboard hardware status.
+## Hardware
 
-## Repository visibility
+| Sensor | Sensor pin | Arduino pin |
+| --- | --- | --- |
+| Soil moisture | AO | A0 |
+| MQ2 module | AO through a 3.3 V-safe interface | A1 |
+| DHT11 | DATA / S | D2 |
+| All sensors | VCC | 3.3V |
+| All sensors | GND | GND |
 
-This repository is public. Review hardware-specific serial ports and camera settings before running the dashboard on another machine.
+![BalconyBuddy Arduino UNO Q circuit diagram](docs/circuit-diagram.svg)
+
+The current sketch emits one record every two seconds at `115200` baud and displays calibrated soil-moisture percentage on the UNO Q LED matrix. Calibrate `WET_RAW`, `DRY_RAW`, and `DRY_THRESHOLD` for the actual pot. Extra channels can be sent through `POST /api/readings` until they are added to the sketch.
+
+The UNO Q A1 ADC is 3.3 V-only and is not 5 V tolerant. Many MQ2 modules use a 5 V heater and can expose up to 5 V on `AO`; use a suitable voltage divider or level-safe module so A1 never exceeds 3.3 V. MQ2 readings are treated as relative changes from a warmed-up baseline, not as calibrated gas concentration.
+
+## Data and API
+
+Runtime data is saved to `dashboard/data/balcony_buddy.sqlite` and ignored by Git. Important endpoints:
+
+- `POST /api/readings`
+- `POST /api/weather`
+- `POST /api/camera-analysis`
+- `POST /api/events`
+- `GET /api/garden-state`
+- `GET /api/history`
+- `GET /api/recommendations`
+- `POST /api/questions`
+- `GET|PUT /api/profiles`
+- `GET|POST /api/simulation`
+- `GET /api/logs`
+
+See [docs/API.md](docs/API.md) for request and response examples.
+
+## Optional AI explanation
+
+Deterministic mode is complete and is always the fallback. To let a configured JSON-capable model rewrite only the summary and direct answer, copy `.env.example` values into your shell environment and set:
+
+- `BALCONY_BUDDY_AI_URL`
+- `BALCONY_BUDDY_AI_MODEL`
+- `BALCONY_BUDDY_AI_API_KEY` when the provider requires it
+
+Actions, priorities, evidence, contradictions, missing inputs, and sensor faults always remain deterministic. Model prose containing unsupported numbers is discarded.
+
+## Safety and uncertainty
+
+- MQ2 is treated only as a change from its local baseline, never an exact concentration instrument.
+- Rain probability does not imply that covered balcony pots receive water.
+- Camera plant labels and symptoms are always probable, not diagnoses.
+- Missing data remains missing and is never presented as normal.
+- Important watering and heat recommendations use more than one signal when available and always include a way to verify the result.
